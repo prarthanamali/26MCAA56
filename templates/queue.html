@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Token System - Seva Kendra Bank</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="header-container">
+            <div class="brand">
+                <h1>SEVA KENDRA BANK</h1>
+                <p>Bank Management System</p>
+            </div>
+            <nav>
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('customers_page') }}">Customers</a>
+                <a href="{{ url_for('queue_page') }}" class="active">Bank Token</a>
+                <a href="{{ url_for('transactions_page') }}">Transactions</a>
+                <a href="{{ url_for('expression_page') }}">Expression Checker</a>
+                <a href="{{ url_for('structure_page') }}">Bank Structure</a>
+                <a href="{{ url_for('search_page') }}">Account Search</a>
+                <a href="{{ url_for('branches_page') }}">Branch Connections</a>
+                <a href="{{ url_for('route_page') }}">Find Route</a>
+                <a href="{{ url_for('priority_page') }}">Priority Service</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        
+        <div class="page-header">
+            <h2>Bank Token System</h2>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="grid-2">
+            
+            <!-- Left Column: Add Customer to Waiting Line -->
+            <div class="card">
+                <h3>Issue Token</h3>
+                <form action="{{ url_for('add_to_queue') }}" method="POST">
+                    
+                    <div class="form-group">
+                        <label for="token_number">Token Number</label>
+                        <input type="text" id="token_number" name="token_number" value="{{ next_token }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="name">Customer Name</label>
+                        <input type="text" id="name" name="name" placeholder="Enter customer name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="service">Service Required</label>
+                        <select id="service" name="service">
+                            <option value="Cash Deposit">Cash Deposit</option>
+                            <option value="Cash Withdrawal">Cash Withdrawal</option>
+                            <option value="New Account Opening">New Account Opening</option>
+                            <option value="Account Inquiry">Account Inquiry</option>
+                            <option value="Fund Transfer">Fund Transfer</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">ADD TO QUEUE</button>
+                </form>
+            </div>
+
+            <!-- Right Column: Serve Customer Action -->
+            <div>
+                <div class="card">
+                    <h3>Counter Service</h3>
+                    <p style="font-size: 13px; color: #666; margin-bottom: 12px;">
+                        Call the next customer in line to the service counter.
+                    </p>
+                    <form action="{{ url_for('serve_customer') }}" method="POST">
+                        <button type="submit" class="btn btn-success btn-block" style="padding: 14px; font-size: 15px;">
+                            SERVE CUSTOMER
+                        </button>
+                    </form>
+                </div>
+
+                <div class="card" style="background-color: #fafbfc;">
+                    <h4 style="color: var(--primary-color); font-size: 15px; margin-bottom: 6px;">Waiting Summary</h4>
+                    <p style="font-size: 14px; color: #555;">
+                        Customers Waiting: <strong>{{ queue|length }}</strong>
+                    </p>
+                    {% if queue %}
+                        <p style="font-size: 13px; color: #27ae60; margin-top: 5px;">
+                            <strong>Next to Serve:</strong> {{ queue[0].token_number }} - {{ queue[0].name }}
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Waiting Customers List -->
+        <div class="card">
+            <h3>Current Waiting Customers</h3>
+
+            {% if queue %}
+                <div class="linked-items">
+                    {% for item in queue %}
+                        <div class="linked-item">
+                            <div>
+                                <span class="item-badge" style="background-color: #d4efdf; color: #1e8449;">{{ item.token_number }}</span>
+                                <strong style="margin-left: 10px; font-size: 15px;">{{ item.name }}</strong>
+                                <span style="font-size: 13px; color: #7f8c8d; margin-left: 10px;">({{ item.service }})</span>
+                            </div>
+                            <div>
+                                {% if loop.first %}
+                                    <span style="background-color: #27ae60; color: white; padding: 3px 8px; border-radius: 3px; font-size: 12px; font-weight: bold;">
+                                        Next In Line
+                                    </span>
+                                {% else %}
+                                    <span style="color: #7f8c8d; font-size: 12px;">Position {{ loop.index }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    No customers are currently waiting.
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>Seva Kendra Bank &copy; 2026 | Bank Management System</p>
+    </footer>
+
+</body>
+</html>

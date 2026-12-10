@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Branch Route - Seva Kendra Bank</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="header-container">
+            <div class="brand">
+                <h1>SEVA KENDRA BANK</h1>
+                <p>Bank Management System</p>
+            </div>
+            <nav>
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('customers_page') }}">Customers</a>
+                <a href="{{ url_for('queue_page') }}">Bank Token</a>
+                <a href="{{ url_for('transactions_page') }}">Transactions</a>
+                <a href="{{ url_for('expression_page') }}">Expression Checker</a>
+                <a href="{{ url_for('structure_page') }}">Bank Structure</a>
+                <a href="{{ url_for('search_page') }}">Account Search</a>
+                <a href="{{ url_for('branches_page') }}">Branch Connections</a>
+                <a href="{{ url_for('route_page') }}" class="active">Find Route</a>
+                <a href="{{ url_for('priority_page') }}">Priority Service</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        
+        <div class="page-header">
+            <h2>Find Branch Route</h2>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="grid-2">
+            
+            <!-- Left Column: Route Search Form -->
+            <div class="card">
+                <h3>Select Branch Route</h3>
+                <form action="{{ url_for('route_page') }}" method="POST">
+                    
+                    <div class="form-group">
+                        <label for="start_branch">Start Branch</label>
+                        <select id="start_branch" name="start_branch" required>
+                            <option value="">-- Select Origin Branch --</option>
+                            {% for b in branches %}
+                                <option value="{{ b }}" {% if start_branch == b %}selected{% endif %}>{{ b }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="destination_branch">Destination Branch</label>
+                        <select id="destination_branch" name="destination_branch" required>
+                            <option value="">-- Select Destination Branch --</option>
+                            {% for b in branches %}
+                                <option value="{{ b }}" {% if destination_branch == b %}selected{% endif %}>{{ b }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">FIND ROUTE</button>
+                </form>
+
+                <!-- Quick Route Presets -->
+                <div style="margin-top: 20px; font-size: 13px; color: #555;">
+                    <strong>Quick Route Examples:</strong>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
+                        <button type="button" class="btn btn-primary" style="padding: 4px 8px; font-size: 12px; background: #ebf5fb; color: #1a5276; border: 1px solid #aed6f1;" onclick="setRoute('Main Branch', 'Airport Hub Branch')">Main → Airport</button>
+                        <button type="button" class="btn btn-primary" style="padding: 4px 8px; font-size: 12px; background: #ebf5fb; color: #1a5276; border: 1px solid #aed6f1;" onclick="setRoute('North Plaza Branch', 'South Metro Branch')">North → South</button>
+                        <button type="button" class="btn btn-primary" style="padding: 4px 8px; font-size: 12px; background: #ebf5fb; color: #1a5276; border: 1px solid #aed6f1;" onclick="setRoute('Main Branch', 'East Coast Branch')">Main → East Coast</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Route Result Box -->
+            <div class="card">
+                <h3>Transit Route Result</h3>
+
+                {% if searched %}
+                    {% if route %}
+                        <div class="alert alert-success" style="font-weight: bold; margin-bottom: 15px;">
+                            Route found
+                        </div>
+
+                        <div class="route-container">
+                            <strong style="color: var(--primary-color); font-size: 15px;">
+                                Transit Path:
+                            </strong>
+
+                            <div class="route-steps">
+                                {% for step in route %}
+                                    <div class="route-step">{{ step }}</div>
+                                    {% if not loop.last %}
+                                        <div class="route-arrow">→</div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+
+                            <p style="font-size: 13px; color: #566573; margin-top: 15px;">
+                                Total transit hops: <strong>{{ route|length - 1 }}</strong> between <strong>{{ start_branch }}</strong> and <strong>{{ destination_branch }}</strong>.
+                            </p>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-error" style="font-weight: bold;">
+                            No route found.
+                        </div>
+                        <p style="font-size: 13px; color: #7f8c8d; margin-top: 10px;">
+                            No inter-branch connection path currently connects <strong>{{ start_branch }}</strong> and <strong>{{ destination_branch }}</strong>.
+                        </p>
+                    {% endif %}
+                {% else %}
+                    <div class="empty-state">
+                        Select a Start Branch and Destination Branch, then click "FIND ROUTE" to view the path.
+                    </div>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>Seva Kendra Bank &copy; 2026 | Bank Management System</p>
+    </footer>
+
+    <script>
+        function setRoute(start, dest) {
+            document.getElementById('start_branch').value = start;
+            document.getElementById('destination_branch').value = dest;
+        }
+    </script>
+
+</body>
+</html>

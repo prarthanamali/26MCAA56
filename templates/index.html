@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seva Kendra Bank - Bank Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="header-container">
+            <div class="brand">
+                <h1>SEVA KENDRA BANK</h1>
+                <p>Bank Management System</p>
+            </div>
+            <nav>
+                <a href="{{ url_for('home') }}" class="active">Home</a>
+                <a href="{{ url_for('customers_page') }}">Customers</a>
+                <a href="{{ url_for('queue_page') }}">Bank Token</a>
+                <a href="{{ url_for('transactions_page') }}">Transactions</a>
+                <a href="{{ url_for('expression_page') }}">Expression Checker</a>
+                <a href="{{ url_for('structure_page') }}">Bank Structure</a>
+                <a href="{{ url_for('search_page') }}">Account Search</a>
+                <a href="{{ url_for('branches_page') }}">Branch Connections</a>
+                <a href="{{ url_for('route_page') }}">Find Route</a>
+                <a href="{{ url_for('priority_page') }}">Priority Service</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        
+        <div class="card" style="text-align: center; padding: 35px 20px;">
+            <h2 style="color: var(--primary-color); font-size: 26px;">SEVA KENDRA BANK</h2>
+            <p style="margin-top: 10px; color: #555; font-size: 15px;">
+                Welcome to the Bank Management System portal. Select a bank service module below to get started.
+            </p>
+        </div>
+
+        <!-- Modules Grid -->
+        <div class="modules-grid">
+            
+            <div class="module-card">
+                <div>
+                    <h4>Customer Management</h4>
+                    <p>Add new customer accounts, search records, sort customer details, and view the active customer directory.</p>
+                </div>
+                <a href="{{ url_for('customers_page') }}" class="btn btn-primary btn-block">Customers</a>
+            </div>
+
+            <div class="module-card">
+                <div>
+                    <h4>Bank Token System</h4>
+                    <p>Issue tokens for bank visitors, monitor waiting lines, and serve customers at the counter.</p>
+                </div>
+                <a href="{{ url_for('queue_page') }}" class="btn btn-primary btn-block">Bank Token</a>
+            </div>
+
+            <div class="module-card">
+                <div>
+                    <h4>Recent Transactions</h4>
+                    <p>Record account deposits and withdrawals, view recent history, and remove latest transactions.</p>
+                </div>
+                <a href="{{ url_for('transactions_page') }}" class="btn btn-primary btn-block">Transactions</a>
+            </div>
+
+            <div class="module-card">
+                <div>
+                    <h4>Expression Checker</h4>
+                    <p>Validate expressions to verify that all opening and closing brackets are properly paired.</p>
+                </div>
+                <a href="{{ url_for('expression_page') }}" class="btn btn-primary btn-block">Expression Checker</a>
+            </div>
+
+            <div class="module-card">
+                <div>
+                    <h4>Bank Structure</h4>
+                    <p>Manage organizational units, branches, and regional departments across the banking network.</p>
+                </div>
+                <a href="{{ url_for('structure_page') }}" class="btn btn-primary btn-block">Bank Structure</a>
+            </div>
+
+            <div class="module-card">
+                <div>
+                    <h4>Account Search</h4>
+                    <p>Quickly search and retrieve customer account information using account numbers.</p>
+                </div>
+                <a href="{{ url_for('search_page') }}" class="btn btn-primary btn-block">Account Search</a>
+            </div>
+
+            <div class="module-card">
+                <div>
+                    <h4>Branch Connections</h4>
+                    <p>Establish and view direct inter-branch connections across regional bank locations.</p>
+                </div>
+                <a href="{{ url_for('branches_page') }}" class="btn btn-primary btn-block">Branch Connections</a>
+            </div>
+
+            <div class="module-card">
+                <div>
+                    <h4>Find Route</h4>
+                    <p>Find the shortest direct route and transit path between any two bank branch locations.</p>
+                </div>
+                <a href="{{ url_for('route_page') }}" class="btn btn-primary btn-block">Find Route</a>
+            </div>
+
+            <div class="module-card">
+                <div>
+                    <h4>Customer Priority Service</h4>
+                    <p>Manage customer service priority requests and select the highest priority customer for immediate service desk assistance.</p>
+                </div>
+                <a href="{{ url_for('priority_page') }}" class="btn btn-primary btn-block">Priority Service</a>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>Seva Kendra Bank &copy; 2026 | Bank Management System</p>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Priority Service - Seva Kendra Bank</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="header-container">
+            <div class="brand">
+                <h1>SEVA KENDRA BANK</h1>
+                <p>Bank Management System</p>
+            </div>
+            <nav>
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('customers_page') }}">Customers</a>
+                <a href="{{ url_for('queue_page') }}">Bank Token</a>
+                <a href="{{ url_for('transactions_page') }}">Transactions</a>
+                <a href="{{ url_for('expression_page') }}">Expression Checker</a>
+                <a href="{{ url_for('structure_page') }}">Bank Structure</a>
+                <a href="{{ url_for('search_page') }}">Account Search</a>
+                <a href="{{ url_for('branches_page') }}">Branch Connections</a>
+                <a href="{{ url_for('route_page') }}">Find Route</a>
+                <a href="{{ url_for('priority_page') }}" class="active">Priority Service</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        
+        <div class="page-header">
+            <h2>Customer Priority Service</h2>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="grid-2">
+            
+            <!-- Left Column: Add Customer Form -->
+            <div class="card">
+                <h3>Add Customer to Priority Service</h3>
+                <form action="{{ url_for('add_priority_customer') }}" method="POST">
+                    
+                    <div class="form-group">
+                        <label for="name">Customer Name</label>
+                        <input type="text" id="name" name="name" placeholder="Enter customer name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="identifier">Account Number / Customer ID</label>
+                        <input type="text" id="identifier" name="identifier" placeholder="e.g. 101 or CUST-101" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="priority">Priority Value</label>
+                        <input type="number" id="priority" name="priority" min="1" placeholder="e.g. 1, 2, 3, 4, 5 (Higher number = Higher priority)" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="service">Service Required</label>
+                        <select id="service" name="service">
+                            <option value="Senior Citizen Desk">Senior Citizen Desk</option>
+                            <option value="Emergency Demand Draft">Emergency Demand Draft</option>
+                            <option value="High Value Transaction">High Value Transaction</option>
+                            <option value="Forex Counter Inquiry">Forex Counter Inquiry</option>
+                            <option value="Loan Consultation">Loan Consultation</option>
+                            <option value="General Banking">General Banking</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">ADD CUSTOMER</button>
+                </form>
+            </div>
+
+            <!-- Right Column: Priority Desk Actions & Serving Status -->
+            <div>
+                <div class="card">
+                    <h3>Service Desk Actions</h3>
+                    <p style="font-size: 13px; color: #666; margin-bottom: 15px;">
+                        Select the next waiting customer based on assigned priority to serve at the desk.
+                    </p>
+                    
+                    <form action="{{ url_for('select_next_customer') }}" method="POST" style="margin-bottom: 12px;">
+                        <button type="submit" class="btn btn-success btn-block" style="padding: 13px; font-size: 15px;">
+                            SELECT NEXT CUSTOMER
+                        </button>
+                    </form>
+
+                    <form action="{{ url_for('reset_priority_list') }}" method="POST" onsubmit="return confirm('Are you sure you want to reset the priority waiting list?');">
+                        <button type="submit" class="btn btn-danger btn-block" style="padding: 10px; font-size: 13px;">
+                            RESET PRIORITY LIST
+                        </button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>Currently Serving Customer</h3>
+                    {% if last_served %}
+                        <div class="customer-detail-box" style="margin-top: 0; background-color: #f4fbf7; border-color: #a9dfbf;">
+                            <div class="detail-row">
+                                <span class="detail-label">Customer Name:</span>
+                                <span class="detail-value" style="font-weight: 700; color: #1e8449; font-size: 15px;">{{ last_served.name }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Account / ID:</span>
+                                <span class="detail-value">{{ last_served.identifier }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Priority Value:</span>
+                                <span class="detail-value">
+                                    <span class="item-badge" style="background-color: #d4efdf; color: #196f3d;">Priority {{ last_served.priority }}</span>
+                                </span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Service Desk:</span>
+                                <span class="detail-value">{{ last_served.service }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Arrival Order:</span>
+                                <span class="detail-value">#{{ last_served.arrival_order }}</span>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="empty-state" style="padding: 20px;">
+                            No customer has been served yet. Click "SELECT NEXT CUSTOMER" above to call the next customer.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Waiting Customers Table -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #edf2f7; padding-bottom: 10px; margin-bottom: 15px;">
+                <h3 style="border-bottom: none; margin-bottom: 0; padding-bottom: 0;">Waiting Customers</h3>
+                <span class="item-badge">Total Waiting: {{ waiting_customers|length }}</span>
+            </div>
+
+            {% if waiting_customers %}
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Arrival #</th>
+                                <th>Customer Name</th>
+                                <th>Account / ID</th>
+                                <th>Priority Value</th>
+                                <th>Service Required</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cust in waiting_customers %}
+                                <tr>
+                                    <td><strong>#{{ cust.arrival_order }}</strong></td>
+                                    <td>{{ cust.name }}</td>
+                                    <td>{{ cust.identifier }}</td>
+                                    <td>
+                                        <span class="item-badge" style="background-color: #ebf5fb; color: #1a5276;">
+                                            Priority {{ cust.priority }}
+                                        </span>
+                                    </td>
+                                    <td>{{ cust.service }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    No customers are currently waiting in the priority service list.
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>Seva Kendra Bank &copy; 2026 | Bank Management System</p>
+    </footer>
+
+</body>
+</html>

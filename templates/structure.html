@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Structure - Seva Kendra Bank</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="header-container">
+            <div class="brand">
+                <h1>SEVA KENDRA BANK</h1>
+                <p>Bank Management System</p>
+            </div>
+            <nav>
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('customers_page') }}">Customers</a>
+                <a href="{{ url_for('queue_page') }}">Bank Token</a>
+                <a href="{{ url_for('transactions_page') }}">Transactions</a>
+                <a href="{{ url_for('expression_page') }}">Expression Checker</a>
+                <a href="{{ url_for('structure_page') }}" class="active">Bank Structure</a>
+                <a href="{{ url_for('search_page') }}">Account Search</a>
+                <a href="{{ url_for('branches_page') }}">Branch Connections</a>
+                <a href="{{ url_for('route_page') }}">Find Route</a>
+                <a href="{{ url_for('priority_page') }}">Priority Service</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        
+        <div class="page-header">
+            <h2>Bank Structure</h2>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="grid-2">
+            
+            <!-- Left Column: Add Structure Unit Form -->
+            <div class="card">
+                <h3>Add Bank Unit / Branch</h3>
+                <form action="{{ url_for('add_structure_unit') }}" method="POST">
+                    
+                    <div class="form-group">
+                        <label for="name">Unit / Branch Name</label>
+                        <input type="text" id="name" name="name" placeholder="e.g. West Zone Branch, Audit Division" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="unit_type">Unit Type</label>
+                        <select id="unit_type" name="unit_type">
+                            <option value="Main Branch">Main Branch</option>
+                            <option value="Regional Office">Regional Office</option>
+                            <option value="Branch Office">Branch Office</option>
+                            <option value="Department">Department</option>
+                            <option value="Specialized Unit">Specialized Unit</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="parent_name">Reporting Office / Parent Unit</label>
+                        <select id="parent_name" name="parent_name">
+                            <option value="">-- Auto-Assign / Main Office --</option>
+                            {% for u in units %}
+                                <option value="{{ u }}">{{ u }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="position">Section / Division Slot</label>
+                        <select id="position" name="position">
+                            <option value="left">Section 1 (Primary)</option>
+                            <option value="right">Section 2 (Secondary)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-block">ADD TO STRUCTURE</button>
+                </form>
+            </div>
+
+            <!-- Right Column: Summary -->
+            <div>
+                <div class="card" style="background-color: #fafbfc;">
+                    <h4 style="color: var(--primary-color); font-size: 16px; margin-bottom: 10px;">Organization Overview</h4>
+                    <p style="font-size: 14px; color: #555; margin-bottom: 8px;">
+                        Registered Bank Units: <strong>{{ structure|length }}</strong>
+                    </p>
+                    {% if structure %}
+                        <p style="font-size: 14px; color: #555; margin-bottom: 8px;">
+                            Headquarters: <strong>{{ structure[0].name }}</strong>
+                        </p>
+                    {% endif %}
+                    <p style="font-size: 13px; color: #7f8c8d; margin-top: 10px; border-top: 1px solid #e5e8e8; padding-top: 10px;">
+                        All branch offices and functional departments report hierarchically within the banking network.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Tree Traversals Visualizer Card -->
+        <div class="card" style="margin-top: 15px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+                <div>
+                    <h3 style="margin-bottom: 4px;">Tree Traversals in Action</h3>
+                    <p style="font-size: 13px; color: #566573;">Select a traversal order below to visualize how the Binary Tree is traversed.</p>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button type="button" id="btn-preorder" class="btn btn-primary" onclick="showTraversal('preorder')">
+                        Preorder (Root → Left → Right)
+                    </button>
+                    <button type="button" id="btn-inorder" class="btn" style="background: #ebf5fb; color: #1a5276; border: 1px solid #aed6f1;" onclick="showTraversal('inorder')">
+                        Inorder (Left → Root → Right)
+                    </button>
+                    <button type="button" id="btn-postorder" class="btn" style="background: #ebf5fb; color: #1a5276; border: 1px solid #aed6f1;" onclick="showTraversal('postorder')">
+                        Postorder (Left → Right → Root)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Preorder Traversal View -->
+            <div id="traversal-preorder" class="traversal-panel">
+                <div style="background-color: #f8fbfd; border-left: 4px solid var(--primary-color); padding: 10px 15px; border-radius: 4px; margin-bottom: 15px;">
+                    <strong style="color: var(--primary-color); font-size: 14px;">Preorder Rule:</strong>
+                    <span style="font-size: 13px; color: #555;">Process the <strong>Root</strong> node first, then traverse the <strong>Left</strong> subtree, then traverse the <strong>Right</strong> subtree.</span>
+                </div>
+                {% if preorder_list %}
+                    <div class="route-steps" style="flex-wrap: wrap; gap: 8px;">
+                        {% for item in preorder_list %}
+                            <div class="route-step" style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
+                                <span>{{ item.name }}</span>
+                                <span class="item-tag" style="font-size: 10px; padding: 2px 6px;">{{ item.type }}</span>
+                            </div>
+                            {% if not loop.last %}
+                                <div class="route-arrow">→</div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">No tree nodes to traverse.</div>
+                {% endif %}
+            </div>
+
+            <!-- Inorder Traversal View -->
+            <div id="traversal-inorder" class="traversal-panel" style="display: none;">
+                <div style="background-color: #f8fbfd; border-left: 4px solid var(--secondary-color); padding: 10px 15px; border-radius: 4px; margin-bottom: 15px;">
+                    <strong style="color: var(--secondary-color); font-size: 14px;">Inorder Rule:</strong>
+                    <span style="font-size: 13px; color: #555;">Traverse the <strong>Left</strong> subtree first, process the <strong>Root</strong> node, then traverse the <strong>Right</strong> subtree.</span>
+                </div>
+                {% if inorder_list %}
+                    <div class="route-steps" style="flex-wrap: wrap; gap: 8px;">
+                        {% for item in inorder_list %}
+                            <div class="route-step" style="display: flex; flex-direction: column; align-items: center; gap: 2px; border-color: var(--secondary-color);">
+                                <span>{{ item.name }}</span>
+                                <span class="item-tag" style="font-size: 10px; padding: 2px 6px;">{{ item.type }}</span>
+                            </div>
+                            {% if not loop.last %}
+                                <div class="route-arrow">→</div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">No tree nodes to traverse.</div>
+                {% endif %}
+            </div>
+
+            <!-- Postorder Traversal View -->
+            <div id="traversal-postorder" class="traversal-panel" style="display: none;">
+                <div style="background-color: #f8fbfd; border-left: 4px solid var(--accent-color); padding: 10px 15px; border-radius: 4px; margin-bottom: 15px;">
+                    <strong style="color: var(--accent-color); font-size: 14px;">Postorder Rule:</strong>
+                    <span style="font-size: 13px; color: #555;">Traverse the <strong>Left</strong> subtree, then traverse the <strong>Right</strong> subtree, and process the <strong>Root</strong> node last.</span>
+                </div>
+                {% if postorder_list %}
+                    <div class="route-steps" style="flex-wrap: wrap; gap: 8px;">
+                        {% for item in postorder_list %}
+                            <div class="route-step" style="display: flex; flex-direction: column; align-items: center; gap: 2px; border-color: var(--accent-color);">
+                                <span>{{ item.name }}</span>
+                                <span class="item-tag" style="font-size: 10px; padding: 2px 6px;">{{ item.type }}</span>
+                            </div>
+                            {% if not loop.last %}
+                                <div class="route-arrow">→</div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">No tree nodes to traverse.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Full Width: Structure Directory Table -->
+        <div class="card">
+            <h3>Bank Structure Directory</h3>
+
+            {% if structure %}
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Unit / Office Name</th>
+                                <th>Unit Type</th>
+                                <th>Reporting Office</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in structure %}
+                            <tr>
+                                <td><strong>{{ item.name }}</strong></td>
+                                <td><span class="item-tag">{{ item.type }}</span></td>
+                                <td>
+                                    {% if item.reporting_to == 'Headquarters' %}
+                                        <span class="item-badge" style="background-color: #d4efdf; color: #196f3d;">Central Headquarters</span>
+                                    {% else %}
+                                        {{ item.reporting_to }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    No bank structure units recorded yet.
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>Seva Kendra Bank &copy; 2026 | Bank Management System</p>
+    </footer>
+
+    <script>
+        function showTraversal(type) {
+            // Hide all panels
+            document.getElementById('traversal-preorder').style.display = 'none';
+            document.getElementById('traversal-inorder').style.display = 'none';
+            document.getElementById('traversal-postorder').style.display = 'none';
+
+            // Reset button styles
+            const btnPre = document.getElementById('btn-preorder');
+            const btnIn = document.getElementById('btn-inorder');
+            const btnPost = document.getElementById('btn-postorder');
+
+            const inactiveStyle = "background: #ebf5fb; color: #1a5276; border: 1px solid #aed6f1;";
+            btnPre.style.cssText = inactiveStyle;
+            btnIn.style.cssText = inactiveStyle;
+            btnPost.style.cssText = inactiveStyle;
+
+            // Show selected panel and highlight active button
+            if (type === 'preorder') {
+                document.getElementById('traversal-preorder').style.display = 'block';
+                btnPre.style.cssText = "background: var(--primary-color); color: white; border: none;";
+            } else if (type === 'inorder') {
+                document.getElementById('traversal-inorder').style.display = 'block';
+                btnIn.style.cssText = "background: var(--secondary-color); color: white; border: none;";
+            } else if (type === 'postorder') {
+                document.getElementById('traversal-postorder').style.display = 'block';
+                btnPost.style.cssText = "background: var(--accent-color); color: white; border: none;";
+            }
+        }
+    </script>
+
+</body>
+</html>

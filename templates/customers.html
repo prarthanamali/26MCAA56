@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Management - Seva Kendra Bank</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="header-container">
+            <div class="brand">
+                <h1>SEVA KENDRA BANK</h1>
+                <p>Bank Management System</p>
+            </div>
+            <nav>
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('customers_page') }}" class="active">Customers</a>
+                <a href="{{ url_for('queue_page') }}">Bank Token</a>
+                <a href="{{ url_for('transactions_page') }}">Transactions</a>
+                <a href="{{ url_for('expression_page') }}">Expression Checker</a>
+                <a href="{{ url_for('structure_page') }}">Bank Structure</a>
+                <a href="{{ url_for('search_page') }}">Account Search</a>
+                <a href="{{ url_for('branches_page') }}">Branch Connections</a>
+                <a href="{{ url_for('route_page') }}">Find Route</a>
+                <a href="{{ url_for('priority_page') }}">Priority Service</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        
+        <div class="page-header">
+            <h2>Customer Management</h2>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="grid-2">
+            
+            <!-- Left Column: Add Customer Form -->
+            <div class="card">
+                <h3>Add Customer</h3>
+                <form action="{{ url_for('add_customer') }}" method="POST">
+                    
+                    <div class="form-group">
+                        <label for="account_number">Account Number</label>
+                        <input type="text" id="account_number" name="account_number" placeholder="Enter account number" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="name">Customer Name</label>
+                        <input type="text" id="name" name="name" placeholder="Enter customer name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" name="phone" placeholder="Enter phone number" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="account_type">Account Type</label>
+                        <select id="account_type" name="account_type">
+                            <option value="Savings">Savings</option>
+                            <option value="Current">Current</option>
+                            <option value="Salary">Salary</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="balance">Balance (₹)</label>
+                        <input type="number" step="0.01" id="balance" name="balance" placeholder="Enter initial balance" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-block">ADD CUSTOMER</button>
+                </form>
+            </div>
+
+            <!-- Right Column: Delete Customer Form -->
+            <div>
+                <div class="card">
+                    <h3>Delete Customer</h3>
+                    <form action="{{ url_for('delete_customer') }}" method="POST">
+                        <div class="form-group">
+                            <label for="del_acc">Account Number</label>
+                            <input type="text" id="del_acc" name="account_number" placeholder="Enter account number to delete" required>
+                        </div>
+                        <button type="submit" class="btn btn-danger btn-block">DELETE CUSTOMER</button>
+                    </form>
+                </div>
+
+                <div class="card" style="background-color: #fafbfc;">
+                    <h4 style="color: var(--primary-color); font-size: 15px; margin-bottom: 6px;">Total Accounts</h4>
+                    <p style="font-size: 14px; color: #555;">
+                        Active Customers: <strong>{{ total_accounts if total_accounts is defined else customers|length }}</strong>
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Search and Sort Controls -->
+        <div class="grid-2">
+            
+            <!-- Search Customer Card -->
+            <div class="card">
+                <h3>Search Customer</h3>
+                <form action="{{ url_for('customers_page') }}" method="GET">
+                    <div class="form-group">
+                        <label for="search">Account Number or Customer Name</label>
+                        <input type="text" id="search" name="search" value="{{ search_query or '' }}" placeholder="Enter account number or name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="search_method">Search Option</label>
+                        <select id="search_method" name="search_method">
+                            <option value="linear" {% if search_method == 'linear' %}selected{% endif %}>Linear Search</option>
+                            <option value="binary" {% if search_method == 'binary' %}selected{% endif %}>Binary Search</option>
+                        </select>
+                    </div>
+
+                    <div style="display: flex; gap: 10px;">
+                        <button type="submit" class="btn btn-primary" style="flex: 1;">SEARCH</button>
+                        {% if searched or sorted_active %}
+                            <a href="{{ url_for('customers_page') }}" class="btn" style="background-color: #7f8c8d; color: white; text-decoration: none;">VIEW ALL</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+
+            <!-- Sort Customer Records Card -->
+            <div class="card">
+                <h3>Sort Customer Records</h3>
+                <form action="{{ url_for('customers_page') }}" method="GET">
+                    <div class="form-group">
+                        <label for="sort_by">Sort By</label>
+                        <select id="sort_by" name="sort_by">
+                            <option value="account_number" {% if sort_by == 'account_number' %}selected{% endif %}>Account Number</option>
+                            <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Customer Name</option>
+                            <option value="balance" {% if sort_by == 'balance' %}selected{% endif %}>Balance</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sort_method">Display Option</label>
+                        <select id="sort_method" name="sort_method">
+                            <option value="merge" {% if sort_method == 'merge' %}selected{% endif %}>Merge Sort</option>
+                            <option value="quick" {% if sort_method == 'quick' %}selected{% endif %}>Quick Sort</option>
+                        </select>
+                    </div>
+
+                    <div style="display: flex; gap: 10px;">
+                        <button type="submit" class="btn btn-primary" style="flex: 1;">SORT CUSTOMERS</button>
+                        {% if sorted_active or searched %}
+                            <a href="{{ url_for('customers_page') }}" class="btn" style="background-color: #7f8c8d; color: white; text-decoration: none;">RESET ORDER</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+
+        </div>
+
+        <!-- Full Width: Customer Records Table -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #edf2f7; padding-bottom: 8px; flex-wrap: wrap; gap: 10px;">
+                <h3 style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">Customer List</h3>
+                {% if searched or sorted_active %}
+                    <a href="{{ url_for('customers_page') }}" class="btn" style="background-color: #ebf5fb; color: var(--primary-color); border: 1px solid #aed6f1; font-size: 13px; padding: 6px 12px; text-decoration: none;">Display All Customers</a>
+                {% endif %}
+            </div>
+
+            <!-- Search and Sort Status Notices -->
+            {% if searched %}
+                {% if customers %}
+                    <div class="alert alert-success" style="margin-bottom: 15px;">
+                        <div>
+                            <strong>Search Result:</strong> {{ customers|length }} customer(s) found for "<strong>{{ search_query }}</strong>".
+                            {% if comparisons is not none %}
+                                <span style="margin-left: 8px; font-size: 13px;">
+                                    (Comparisons: <strong>{{ comparisons }}</strong> | Linear: {{ linear_comps }} | Binary: {{ binary_comps }})
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning" style="margin-bottom: 15px;">
+                        <div>
+                            <strong>Search Result:</strong> No customer record found matching "<strong>{{ search_query }}</strong>".
+                            {% if comparisons is not none %}
+                                <span style="margin-left: 8px; font-size: 13px;">
+                                    (Comparisons made: <strong>{{ comparisons }}</strong> | Linear: {{ linear_comps }} | Binary: {{ binary_comps }})
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+            {% elif sorted_active %}
+                <div class="alert alert-success" style="margin-bottom: 15px;">
+                    <span>Customer records sorted by <strong>{{ sort_by_display }}</strong> using <strong>{{ sort_method_display }}</strong>.</span>
+                </div>
+            {% endif %}
+
+            {% if customers %}
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Account No</th>
+                                <th>Name</th>
+                                <th>Phone</th>
+                                <th>Account Type</th>
+                                <th>Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cust in customers %}
+                            <tr>
+                                <td><span class="item-badge">{{ cust.account_number }}</span></td>
+                                <td><strong>{{ cust.name }}</strong></td>
+                                <td>{{ cust.phone }}</td>
+                                <td>{{ cust.account_type }}</td>
+                                <td>₹{{ "{:,.2f}".format(cust.balance) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    {% if searched %}
+                        No customer found matching "{{ search_query }}".
+                        <div style="margin-top: 12px;">
+                            <a href="{{ url_for('customers_page') }}" class="btn btn-primary" style="font-size: 13px; padding: 6px 14px; text-decoration: none;">Display All Customers</a>
+                        </div>
+                    {% else %}
+                        No customer records found.
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>Seva Kendra Bank &copy; 2026 | Bank Management System</p>
+    </footer>
+
+</body>
+</html>

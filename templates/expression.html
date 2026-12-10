@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expression Checker - Seva Kendra Bank</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="header-container">
+            <div class="brand">
+                <h1>SEVA KENDRA BANK</h1>
+                <p>Bank Management System</p>
+            </div>
+            <nav>
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('customers_page') }}">Customers</a>
+                <a href="{{ url_for('queue_page') }}">Bank Token</a>
+                <a href="{{ url_for('transactions_page') }}">Transactions</a>
+                <a href="{{ url_for('expression_page') }}" class="active">Expression Checker</a>
+                <a href="{{ url_for('structure_page') }}">Bank Structure</a>
+                <a href="{{ url_for('search_page') }}">Account Search</a>
+                <a href="{{ url_for('branches_page') }}">Branch Connections</a>
+                <a href="{{ url_for('route_page') }}">Find Route</a>
+                <a href="{{ url_for('priority_page') }}">Priority Service</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        
+        <div class="page-header">
+            <h2>Expression Checker</h2>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="grid-2">
+            
+            <!-- Left Column: Input Form -->
+            <div class="card">
+                <h3>Check Expression</h3>
+                <form action="{{ url_for('expression_page') }}" method="POST">
+                    
+                    <div class="form-group">
+                        <label for="expression">Enter Expression:</label>
+                        <input type="text" id="expression" name="expression" value="{{ expression }}" placeholder="e.g. (A+B)" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">CHECK</button>
+                </form>
+
+                <!-- Quick Examples -->
+                <div style="margin-top: 20px; font-size: 13px; color: #555;">
+                    <strong>Examples:</strong>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
+                        <button type="button" class="btn btn-primary" style="padding: 4px 8px; font-size: 12px; background: #eaf2f8; color: #1a5276; border: 1px solid #aed6f1;" onclick="setExpression('(A+B)')">(A+B)</button>
+                        <button type="button" class="btn btn-primary" style="padding: 4px 8px; font-size: 12px; background: #eaf2f8; color: #1a5276; border: 1px solid #aed6f1;" onclick="setExpression('{ [A + B] * (C - D) }')">{ [A + B] * (C - D) }</button>
+                        <button type="button" class="btn btn-primary" style="padding: 4px 8px; font-size: 12px; background: #fadbd8; color: #78281f; border: 1px solid #f5b7b1;" onclick="setExpression('(A+B')">(A+B</button>
+                        <button type="button" class="btn btn-primary" style="padding: 4px 8px; font-size: 12px; background: #fadbd8; color: #78281f; border: 1px solid #f5b7b1;" onclick="setExpression('([A+B})')">([A+B})</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Result Box -->
+            <div class="card">
+                <h3>Result</h3>
+
+                {% if is_balanced is not none %}
+                    {% if is_balanced %}
+                        <div class="alert alert-success" style="font-size: 16px; font-weight: bold; margin-top: 10px;">
+                            Balanced
+                        </div>
+                    {% else %}
+                        <div class="alert alert-error" style="font-size: 16px; font-weight: bold; margin-top: 10px;">
+                            Not Balanced
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="empty-state">
+                        Enter an expression and click "CHECK" to see the result.
+                    </div>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>Seva Kendra Bank &copy; 2026 | Bank Management System</p>
+    </footer>
+
+    <script>
+        function setExpression(expr) {
+            document.getElementById('expression').value = expr;
+        }
+    </script>
+
+</body>
+</html>
